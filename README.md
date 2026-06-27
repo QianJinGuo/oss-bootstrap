@@ -201,3 +201,11 @@ cases or fix dogfood-discovered bugs are especially welcome.
 - [skill-creator](https://github.com/anthropics/skill-creator) — Meta-tool for building skills (oss-bootstrap was hand-written, but informed by it)
 - [cookiecutter](https://github.com/cookiecutter/cookiecutter) — Alternative template approach
 - [copier](https://github.com/copier-org/copier) — Jinja2-based templating
+
+## Adversarial review
+
+This skill was subjected to a [GAN-style self-critique](./ADVERSARIAL_REVIEW.md)
+(Generator argues value, Discriminator refutes, iterate to convergence). The
+honest verdict: **5/10 — engineering-solid, product-positioning-weak.** Read
+the full review for where value claims hold and where they collapse, plus a
+prioritized improvement roadmap (P0-P4).
