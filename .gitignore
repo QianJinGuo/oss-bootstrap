@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Eval results (history, not source)
+eval/results/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Test output
+/tmp-oss-*/

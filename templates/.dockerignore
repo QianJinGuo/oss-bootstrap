@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.git/
+.idea/
+.omx/
+.vscode/
+{{GENERATED_DIR}}/
+logs/
+state/
+output/
+.env
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+tests/

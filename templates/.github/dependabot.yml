@@ -1,0 +1,58 @@
+version: 2
+updates:
+  # Python dependencies
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "chore(deps)"
+    reviewers:
+      - "{{GITHUB_USER}}"
+    # Ignore versions that require Python 3.10+ (CI matrix still supports 3.9).
+    # Without these rules, Dependabot proposes upgrades that break the 3.9 leg.
+    # See: https://github.com/QianJinGuo/anti-ai-style-factory/issues (oss-bootstrap dogfood)
+    ignore:
+      - dependency-name: "click"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        # click 8.2+ requires Python 3.10+; cap at 8.1.x for 3.9 compat
+      - dependency-name: "pytest"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        # pytest 9.x requires Python 3.10+; cap at 8.x for 3.9 compat
+      - dependency-name: "setuptools"
+        update-types: ["version-update:semver-major"]
+        # setuptools 82+ may drop 3.9; conservative cap on major bumps
+
+  # GitHub Actions versions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "chore(ci)"
+    reviewers:
+      - "{{GITHUB_USER}}"
+
+  # Docker base image updates
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "docker"
+    commit-message:
+      prefix: "chore(docker)"
+    reviewers:
+      - "{{GITHUB_USER}}"

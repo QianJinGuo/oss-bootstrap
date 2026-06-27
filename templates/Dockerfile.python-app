@@ -1,0 +1,51 @@
+# Multi-stage Dockerfile for Python app (FastAPI/Flask/CLI server)
+# Build: docker build -f Dockerfile.python-app -t {{PROJECT_NAME}} .
+# Run:   docker run -p {{PORT}}:{{PORT}} {{PROJECT_NAME}}
+
+# --- Builder stage ---
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+
+# Install build deps (gcc for C extensions)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy only dependency manifests first (better layer caching)
+COPY pyproject.toml requirements.txt ./
+
+# Install deps to a target dir we can copy later
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# --- Runtime stage ---
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copy installed packages from builder
+COPY --from=builder /install /usr/local
+
+# Copy application source
+COPY src/ ./src/
+COPY pyproject.toml ./
+
+# Install the package itself (lightweight, deps already in place)
+RUN pip install --no-cache-dir --no-deps -e .
+
+# Create non-root user for security
+RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
+# Expose the port (override via env at runtime if needed)
+EXPOSE {{PORT}}
+
+# Healthcheck: hit the /health endpoint (assumes FastAPI/Flask exposes one)
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
+    CMD python -c "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:{{PORT}}/health').status == 200 else 1)"
+
+# Default command: run the app via uvicorn (FastAPI) — adjust for Flask (gunicorn) or CLI
+# FastAPI:    uvicorn src.main:app --host 0.0.0.0 --port {{PORT}}
+# Flask:      gunicorn -b 0.0.0.0:{{PORT}} src.main:app
+# CLI server: python -m src.main serve --port {{PORT}}
+CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port {{PORT}} || python -m src.main serve --port {{PORT}}"]

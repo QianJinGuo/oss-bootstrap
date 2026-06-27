@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Generated output (too large for git — users generate their own)
+{{GENERATED_DIR}}/
+logs/
+state/
+output/
+
+# IDE / agent runtime
+.idea/
+.omx/
+.vscode/
+
+# Dev / personal scripts
+test_maas.py
+test_local.py
+
+# Env files
+.env
+.DS_Store

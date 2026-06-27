@@ -1,0 +1,154 @@
+{
+  "skill_name": "oss-bootstrap",
+  "description": "Eval cases for the oss-bootstrap skill. Each case provides placeholders as input and a list of expectations that the rendered output must satisfy.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "T1_simple",
+      "description": "Minimal case: single dep, ASCII name",
+      "placeholders": {
+        "PROJECT_NAME": "simple-tool",
+        "DESCRIPTION": "A simple CLI tool",
+        "AUTHOR": "alice",
+        "GITHUB_USER": "alice",
+        "DEPS": "requests"
+      },
+      "expectations": [
+        "renders 31 files",
+        "no {{PLACEHOLDER}} residue in any file",
+        "pyproject.toml has name='simple-tool'",
+        "pyproject.toml has 'requests' in dependencies",
+        "requirements.txt has exactly one line: requests",
+        "LICENSE has 'Copyright (c) 2026 alice'",
+        "docker-compose.yml uses port 8000 (default)",
+        "README.md mentions 'simple-tool'",
+        "README_zh.md mentions 'simple-tool'",
+        "all yaml files parse successfully"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "T2_multi_deps",
+      "description": "Three standard deps",
+      "placeholders": {
+        "PROJECT_NAME": "web-scraper",
+        "DESCRIPTION": "A web scraper",
+        "AUTHOR": "bob",
+        "GITHUB_USER": "bob",
+        "DEPS": "requests beautifulsoup4 lxml"
+      },
+      "expectations": [
+        "requirements.txt has exactly 3 lines: requests, beautifulsoup4, lxml",
+        "pyproject.toml dependencies list contains all 3 with quotes",
+        "no residue",
+        "31 files"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "T3_special_chars_description",
+      "description": "DESCRIPTION contains ampersand and pipe (sed metacharacters)",
+      "placeholders": {
+        "PROJECT_NAME": "tool",
+        "DESCRIPTION": "Fetch & parse | filter data",
+        "AUTHOR": "carol",
+        "GITHUB_USER": "carol",
+        "DEPS": "requests"
+      },
+      "expectations": [
+        "no residue",
+        "DESCRIPTION value preserved verbatim in README.md (contains '&' and '|')",
+        "apply.sh exit code 0"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "T4_chinese_description",
+      "description": "Non-ASCII (Chinese) description",
+      "placeholders": {
+        "PROJECT_NAME": "cn-tool",
+        "DESCRIPTION": "一个中文工具",
+        "AUTHOR": "张三",
+        "GITHUB_USER": "zhangsan",
+        "DEPS": "requests"
+      },
+      "expectations": [
+        "no residue",
+        "Chinese characters preserved in README.md (no mojibake)",
+        "Chinese characters preserved in README_zh.md",
+        "LICENSE has '张三'"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "T5_empty_deps",
+      "description": "Library-only project with no runtime deps",
+      "placeholders": {
+        "PROJECT_NAME": "lib-only",
+        "DESCRIPTION": "A library with no deps",
+        "AUTHOR": "dave",
+        "GITHUB_USER": "dave",
+        "DEPS": ""
+      },
+      "expectations": [
+        "no residue",
+        "requirements.txt is empty or has only the default dep",
+        "pyproject.toml dependencies list is valid (default applied)",
+        "31 files rendered"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "T6_version_constraints",
+      "description": "Deps with complex version specifiers",
+      "placeholders": {
+        "PROJECT_NAME": "app",
+        "DESCRIPTION": "An app",
+        "AUTHOR": "eve",
+        "GITHUB_USER": "eve",
+        "DEPS": "openai>=1.0,<2.0 pyyaml~=6.0 httpx[http2]>=0.25"
+      },
+      "expectations": [
+        "no residue",
+        "requirements.txt preserves version specifiers verbatim",
+        "pyproject.toml dependencies preserve version specifiers",
+        "3 deps rendered"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "T7_name_with_digits",
+      "description": "PROJECT_NAME ending in digit",
+      "placeholders": {
+        "PROJECT_NAME": "tool2",
+        "DESCRIPTION": "Versioned tool",
+        "AUTHOR": "frank",
+        "GITHUB_USER": "frank",
+        "DEPS": "requests"
+      },
+      "expectations": [
+        "no residue",
+        "pyproject.toml name='tool2'",
+        "PACKAGE_NAME derived as 'tool2' (no underscore conversion needed)",
+        "CLI_COMMAND defaults to 'tool2'"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "T8_long_multiline_description",
+      "description": "Long description with multiple sentences",
+      "placeholders": {
+        "PROJECT_NAME": "long-desc-tool",
+        "DESCRIPTION": "First sentence. Second sentence with detail. Third sentence explaining usage.",
+        "AUTHOR": "grace",
+        "GITHUB_USER": "grace",
+        "DEPS": "requests"
+      },
+      "expectations": [
+        "no residue",
+        "full description preserved in README.md",
+        "no truncation"
+      ]
+    }
+  ]
+}

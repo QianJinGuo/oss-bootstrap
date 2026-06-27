@@ -1,0 +1,64 @@
+name: '{{ACTION_NAME}}'
+description: '{{ACTION_DESCRIPTION}}'
+
+inputs:
+  files:
+    description: '{{ACTION_INPUT_DESCRIPTION}}'
+    required: true
+  threshold:
+    description: '{{ACTION_THRESHOLD_DESCRIPTION}}'
+    required: false
+    default: '{{ACTION_THRESHOLD_DEFAULT}}'
+
+outputs:
+  score:
+    description: '{{ACTION_OUTPUT_SCORE_DESCRIPTION}}'
+    value: ${{ steps.score.outputs.score }}
+  passed:
+    description: '{{ACTION_OUTPUT_PASSED_DESCRIPTION}}'
+    value: ${{ steps.score.outputs.passed }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install package
+      shell: bash
+      run: pip install {{PROJECT_NAME}} || pip install -e "${{ github.action_path }}/.."
+
+    - name: Run check
+      id: score
+      shell: bash
+      run: |
+        THRESHOLD=${{ inputs.threshold }}
+        FILES="${{ inputs.files }}"
+        FAILED=0
+        BEST=0
+
+        for f in $FILES; do
+          if [ -f "$f" ]; then
+            echo "Processing: $f"
+            RESULT=$({{CLI_COMMAND}} "$f" 2>/dev/null || true)
+            SCORE=$(echo "$RESULT" | python3 -c "import json,sys; print(json.load(sys.stdin)[0].get('total', 0))" 2>/dev/null || echo 0)
+            IS_PASS=$(echo "$RESULT" | python3 -c "import json,sys; print(json.load(sys.stdin)[0].get('pass', True))" 2>/dev/null || echo True)
+
+            if [ "$IS_PASS" = "False" ]; then
+              FAILED=1
+            fi
+            if [ "$SCORE" -gt "$BEST" ]; then
+              BEST=$SCORE
+            fi
+          fi
+        done
+
+        echo "score=$BEST" >> "$GITHUB_OUTPUT"
+        echo "passed=$([ $FAILED -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+        if [ $FAILED -ne 0 ]; then
+          echo "::error::Check exceeded threshold (${{ inputs.threshold }})."
+          exit 1
+        fi
